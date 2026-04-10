@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Demo — Nexus Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0f0c1e;--surface:#1a1535;--surface2:#231e42;--border:#2e2755;--accent:#7c5cfc;--accent2:#a78bfa;--accent3:#38bdf8;--text:#f0eeff;--muted:#8b82b0;--success:#34d399;--warning:#fbbf24;--danger:#f87171;--radius:14px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.logo-wrap{padding:24px 22px 20px;border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text)}.logo em{color:var(--accent);font-style:normal}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.nav-group{padding:16px 12px 8px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding:0 10px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--muted);font-size:13.5px;cursor:pointer;transition:all .15s;text-decoration:none;border:1px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent2);background:rgba(124,92,252,.12);border-color:rgba(124,92,252,.2)}
+.nav-item svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding:16px 12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface2)}
+.user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:500;color:var(--text)}.user-role{font-size:11px;color:var(--muted)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-family:var(--font-head);font-size:20px;font-weight:700}
+.topbar p{font-size:13px;color:var(--muted);margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--font-body);transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#6b4ee8}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text)}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.content{flex:1;overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* PROGRESS */
+.progress-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.ps-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ps-title{font-family:var(--font-head);font-size:16px;font-weight:700}
+.milestone-track{display:flex;align-items:center;gap:0;position:relative}
+.milestone-track::before{content:'';position:absolute;top:20px;left:20px;right:20px;height:2px;background:var(--border);z-index:0}
+.ms-step{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;position:relative;z-index:1;cursor:pointer}
+.ms-circle{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;transition:all .2s}
+.ms-circle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ms-label{font-size:11px;color:var(--muted);text-align:center;max-width:80px;line-height:1.4}
+.ms-step.done .ms-circle{background:var(--success);border-color:var(--success);color:#fff}
+.ms-step.done .ms-label{color:var(--success)}
+.ms-step.current .ms-circle{background:var(--accent);border-color:var(--accent);color:#fff}
+.ms-step.current .ms-label{color:var(--accent2)}
+.ms-step.pending .ms-circle{color:var(--muted)}
+
+/* FEATURE GRID */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s;text-decoration:none;display:block}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.feature-card.done{border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.04)}
+.fc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.fc-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fc-title{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:6px}
+.fc-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.fc-status{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;font-weight:500}
+.fc-week{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* GUIDED TOUR */
+.tour-overlay{display:none;position:fixed;inset:0;z-index:200}
+.tour-overlay.active{display:block}
+.tour-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.tour-tooltip{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;width:300px;z-index:201;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tour-step-num{font-size:11px;color:var(--accent2);margin-bottom:6px;font-weight:500}
+.tour-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:8px}
+.tour-body{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.tour-actions{display:flex;align-items:center;justify-content:space-between}
+.tour-dots{display:flex;gap:5px}
+.tour-dot{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.tour-dot.active{background:var(--accent);width:16px;border-radius:4px}
+.tour-arrow{position:absolute;width:12px;height:12px;background:var(--surface);border:1px solid var(--border)}
+.tour-arrow.bottom{bottom:-7px;left:24px;border-top:none;border-left:none;transform:rotate(45deg)}
+.tour-arrow.top{top:-7px;left:24px;border-bottom:none;border-right:none;transform:rotate(45deg)}
+.highlight-ring{position:absolute;border:2px solid var(--accent);border-radius:10px;animation:pulse-ring 1.5s infinite;pointer-events:none;z-index:202}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(124,92,252,.4)}50%{box-shadow:0 0 0 8px rgba(124,92,252,0)}}
+
+/* RESPONSIVE CHECK */
+.responsive-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.device-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.device-icon{width:48px;height:48px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.device-icon svg{fill:none;stroke:var(--accent2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.device-label{font-size:13px;font-weight:500;color:var(--text)}
+.device-status{font-size:11px;margin-top:4px}
+.check-bar{height:4px;border-radius:4px;margin-top:10px;background:var(--success)}
+
+/* VIDEO DEMO SECTION */
+.demo-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.demo-text h2{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:12px}
+.demo-text p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.demo-video-mock{aspect-ratio:16/9;background:#100c26;border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:border-color .2s}
+.demo-video-mock:hover{border-color:var(--accent)}
+.play-btn{width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.play-btn svg{width:22px;height:22px;fill:#fff;stroke:none}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="logo-wrap"><div class="logo">Nexus<em>.</em></div><div class="logo-sub">Investor & Entrepreneur Platform</div></div>
+  <div class="nav-group">
+    <div class="nav-label">Main</div>
+    <a class="nav-item" href="dashboard.html><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/></svg>My Startup</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Find Investors</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messages</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Tools</div>
+    <a class="nav-item" href="calender.html" id="nav-cal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</a>
+    <a class="nav-item" href="videocalls.html" id="nav-vid"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Video Calls</a>
+    <a class="nav-item" href="document.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Documents</a>
+    <a class="nav-item" href="payments.html"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Payments</a>
+    <a class="nav-item" href="security.html"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Security</a>
+    <a class="nav-item active" href="demo.html"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Demo Guide</a>
+  </div>
+  <div class="sidebar-bottom"><div class="user-card"><div class="user-av">AK</div><div><div class="user-name">Ali Khan</div><div class="user-role">Entrepreneur</div></div></div></div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div><h1>Integration & Demo</h1><p>All 7 milestones — complete platform overview</p></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="startTour()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Guided Tour
+      </button>
+      <button class="btn btn-primary">
+        <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        Watch Demo
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Milestone Progress -->
+    <div class="progress-section">
+      <div class="ps-head">
+        <div class="ps-title">Internship Progress — All 7 Milestones</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="height:6px;width:140px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:100%;height:100%;background:var(--success);border-radius:4px"></div></div>
+          <span style="font-size:12px;color:var(--success);font-weight:600">7/7 Complete</span>
+        </div>
+      </div>
+      <div class="milestone-track">
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M1 Dashboard</div></div>
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M2 Calendar</div></div>
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M3 Video Calls</div></div>
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M4 Documents</div></div>
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M5 Payments</div></div>
+        <div class="ms-step done"><div class="ms-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ms-label">M6 Security</div></div>
+        <div class="ms-step current"><div class="ms-circle">7</div><div class="ms-label">M7 Demo</div></div>
+      </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="features-grid">
+      <a class="feature-card done" href="dashboard.html">
+        <div class="fc-icon" style="background:rgba(124,92,252,.12);color:var(--accent2)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <div class="fc-title">Dashboard & UI Theme</div>
+        <div class="fc-desc">Consistent design system, stats overview, activity feed, investor list</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 1 · Milestone 1</div>
+      </a>
+      <a class="feature-card done" href="calender.html">
+        <div class="fc-icon" style="background:rgba(56,189,248,.12);color:var(--accent3)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="fc-title">Meeting Calendar</div>
+        <div class="fc-desc">Schedule meetings, availability slots, accept/decline requests, dashboard integration</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 1 · Milestone 2</div>
+      </a>
+      <a class="feature-card done" href="videocalls.html">
+        <div class="fc-icon" style="background:rgba(52,211,153,.12);color:var(--success)"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+        <div class="fc-title">Video Calling</div>
+        <div class="fc-desc">WebRTC UI mock, mic/camera/screen share toggle, live timer, in-call chat</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 2 · Milestone 3</div>
+      </a>
+      <a class="feature-card done" href="document.html">
+        <div class="fc-icon" style="background:rgba(248,113,113,.1);color:var(--danger)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="fc-title">Document Chamber</div>
+        <div class="fc-desc">PDF upload & preview, e-signature pad, Draft/In Review/Signed status labels</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 2 · Milestone 4</div>
+      </a>
+      <a class="feature-card done" href="payments.html">
+        <div class="fc-icon" style="background:rgba(251,191,36,.12);color:var(--warning)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div class="fc-title">Payments Section</div>
+        <div class="fc-desc">Mock Stripe-style UI, wallet balance, deposit/withdraw/transfer, transaction history</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 3 · Milestone 5</div>
+      </a>
+      <a class="feature-card done" href="security.html">
+        <div class="fc-icon" style="background:rgba(124,92,252,.12);color:var(--accent2)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="fc-title">Security & Access</div>
+        <div class="fc-desc">Password strength meter, 2FA OTP mockup, role-based UI, session management</div>
+        <div class="fc-status" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Completed</div>
+        <div class="fc-week">Week 3 · Milestone 6</div>
+      </a>
+    </div>
+
+    <!-- Responsive Testing -->
+    <div class="progress-section">
+      <div class="ps-head" style="margin-bottom:16px"><div class="ps-title">Responsive Testing</div><span style="font-size:12px;color:var(--success)">All devices ✓</span></div>
+      <div class="responsive-grid">
+        <div class="device-card">
+          <div class="device-icon"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+          <div class="device-label">Mobile</div>
+          <div class="device-status" style="color:var(--success)">375px ✓</div>
+          <div class="check-bar" style="background:var(--success)"></div>
+        </div>
+        <div class="device-card">
+          <div class="device-icon"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="22" x2="15" y2="22"/></svg></div>
+          <div class="device-label">Tablet</div>
+          <div class="device-status" style="color:var(--success)">768px ✓</div>
+          <div class="check-bar" style="background:var(--accent)"></div>
+        </div>
+        <div class="device-card">
+          <div class="device-icon"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div class="device-label">Laptop</div>
+          <div class="device-status" style="color:var(--success)">1280px ✓</div>
+          <div class="check-bar" style="background:var(--accent)"></div>
+          </div>
+</head>
+</body>
